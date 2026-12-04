@@ -38,7 +38,7 @@ encoding relies on) and `numpy<2`.
 
 ```bash
 cd $HOME/elf-rank
-srun --mem=16G --cpus-per-task=4 --time=01:00:00 bash hpc/aau/build_image.sh
+srun --mem=64G --cpus-per-task=4 --time=01:00:00 bash hpc/aau/build_image.sh
 cat manifests/container.json        # SHA-256 digest + torch/CUDA/transformers versions
 ```
 
