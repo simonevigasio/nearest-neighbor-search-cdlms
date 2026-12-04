@@ -1,0 +1,21 @@
+# Optional test-time intervention on the trained checkpoint C (prespecified alpha = 0.25):
+# generated/padding noise rows b + sqrt(1-a) eta + sqrt(a tr(C0)/768) z; prompt and control rows unchanged.
+name: alpha
+seed: 42
+device: auto
+require_gpu: true
+strict_checks: true
+data: {n_passages: 1, min_editable: 8}
+candidates: {mode: pilot, n_positions: 8, n_replacements: 16}
+models: {arms: [C, C_alpha0.25], n_init_pairs: 1}
+noise: {n_ref: 16, n_test: 16, ref_seed_base: 10000000, test_seed_base: 20000000}
+observation: {layers: all}
+retrieval:
+  metrics: [euclidean, cosine, whitened]
+  nested_n_ref: [1, 2, 4, 8]
+  nested_layers: [12]
+  tie_rtol: 1.0e-10
+  whitening: {estimator: oas, min_shrinkage: 1.0e-6}
+rival: {enabled: false}
+alpha_intervention: {enabled: true, rows: noise, seed_offset: 50000000}
+execution: {microbatch: 32, shard_candidates: 43}

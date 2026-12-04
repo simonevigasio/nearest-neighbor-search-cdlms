@@ -1,0 +1,40 @@
+{
+ "elf_commit": "b29d8833609e9ab7f67cd9da39435ac5cea04837",
+ "paths": {
+  "elf_src": "/home/simone/develop/nearest-neighbor-search-cdlms/.deps/elf-pytorch",
+  "xsum_checkpoint": "/home/simone/.cache/huggingface/hub/models--embedded-language-flows--ELF-B-xsum-torch/snapshots/aca4abd1c7ff5f841f0e2a3ec8a18b0a927927f1/checkpoint_39800",
+  "xsum_checkpoint_config": "/home/simone/.cache/huggingface/hub/models--embedded-language-flows--ELF-B-xsum-torch/snapshots/aca4abd1c7ff5f841f0e2a3ec8a18b0a927927f1/config.yml",
+  "xsum_validation": "/home/simone/.cache/huggingface/hub/datasets--embedded-language-flows--xsum_validation_t5/snapshots/b0b4f5de92434d308eceeb9e38fd3f8d7d2b6a9e",
+  "t5_small": "/home/simone/.cache/huggingface/hub/models--google-t5--t5-small/snapshots/df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+  "t5_base": "/home/simone/.cache/huggingface/hub/models--google-t5--t5-base/snapshots/a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1"
+ },
+ "revisions": {
+  "xsum_checkpoint": {
+   "repo": "embedded-language-flows/ELF-B-xsum-torch",
+   "revision": "aca4abd1c7ff5f841f0e2a3ec8a18b0a927927f1",
+   "filename": "checkpoint_39800",
+   "config": "config.yml"
+  },
+  "xsum_data": {
+   "repo": "embedded-language-flows/xsum_validation_t5",
+   "revision": "b0b4f5de92434d308eceeb9e38fd3f8d7d2b6a9e",
+   "filename": "data-00000-of-00001.arrow"
+  },
+  "t5": {
+   "t5-small": {
+    "repo": "google-t5/t5-small",
+    "revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4"
+   },
+   "t5-base": {
+    "repo": "google-t5/t5-base",
+    "revision": "a9723ea7f1b39c1eae772870f3b547bf6ef7e6c1"
+   }
+  }
+ },
+ "sha256": {
+  "xsum_checkpoint": "fb2cb9a2aba0328d0de30d53800c0976a019303b9a31f16051981982ed8795ae",
+  "xsum_validation": "375d55bc9d0872ff172e0f5cff4e8bd1757fb61efd8a1c0d94c05713bdd901d8",
+  "t5_small_model": "bd944e5f1b3ad9b70dd9d00010a517059e19265671076b8b0a4a58d9491842bc",
+  "t5_base_model": "a90903540cc02cbeb7ff9f823f1a80eb778c7e22426a0e620b01c77a5ec8f5b4"
+ }
+}

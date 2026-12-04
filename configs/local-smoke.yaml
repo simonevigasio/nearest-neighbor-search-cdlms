@@ -1,0 +1,21 @@
+# Smoke test: base prompt + one mutation, 2 reference + 2 test seeds, all arms, every structural
+# check, one rival gradient step. Exits non-zero if a check fails.
+name: smoke
+seed: 42
+device: auto
+require_gpu: false
+strict_checks: true
+data: {n_passages: 1, min_editable: 8}
+candidates: {mode: pilot, n_positions: 1, n_replacements: 1}
+models: {arms: [A, B, C, C_random], n_init_pairs: 1, init_seed_base: 1000, uv_seed_base: 2000, c_random_seed_base: 3000}
+noise: {n_ref: 2, n_test: 2, ref_seed_base: 10000000, test_seed_base: 20000000}
+observation: {layers: all}
+retrieval:
+  metrics: [euclidean, cosine, whitened]
+  nested_n_ref: [1]
+  nested_layers: all
+  tie_rtol: 1.0e-10
+  whitening: {estimator: oas, min_shrinkage: 1.0e-6}
+rival: {enabled: true, arms: [A, B, C], inits: [0], pairs: [[1, 0]], layers: [1], n_random_starts: 1, steps: 1, lr: 0.05, log_every: 1, seed_base: 30000000}
+alpha_intervention: {enabled: false}
+execution: {microbatch: 2, shard_candidates: 2}

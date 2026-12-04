@@ -1,0 +1,16 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime
+
+%labels
+    Purpose elf-rank: prompt recovery from ELF-B hidden rows
+    Torch 2.4.1+cu121
+
+%post
+    python -m pip install --no-cache-dir \
+        "numpy==1.26.4" "transformers==4.44.2" "huggingface-hub==0.25.2" "pyarrow==18.1.0" \
+        "sentencepiece==0.2.0" "einops==0.8.0" "PyYAML==6.0.2" "matplotlib==3.9.2" "pytest==8.3.3"
+    python -c "import torch, transformers, numpy; print(torch.__version__, torch.version.cuda, transformers.__version__, numpy.__version__)"
+
+%environment
+    export PYTHONNOUSERSITE=1
+    export TOKENIZERS_PARALLELISM=false

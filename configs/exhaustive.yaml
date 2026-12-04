@@ -1,0 +1,27 @@
+# Exhaustive single-token neighbourhood. Full coverage (every editable position x every allowed id,
+# K = 1 + L (V - 1), V = 31,997) is ~10^7 candidates for a typical passage and is NOT feasible
+# (see the estimate in runs/pilot/report/results.json). This config enumerates the complete
+# vocabulary at the positions listed below, keeps the final state only, and scores every test
+# query against all K centroids streamed in chunks. Set positions: all for literal full coverage.
+name: exhaustive-pos2
+seed: 42
+device: auto
+require_gpu: true
+strict_checks: true
+data: {n_passages: 1, min_editable: 8}
+candidates:
+  mode: exhaustive
+  positions: SET_FROM_PILOT     # e.g. [57] : one editable position of the pilot passage -> K = 31,997
+models: {arms: [A, B], n_init_pairs: 1, init_seed_base: 1000, uv_seed_base: 2000}
+noise: {n_ref: 16, n_test: 16, ref_seed_base: 10000000, test_seed_base: 20000000}
+observation: {layers: [12]}
+retrieval:
+  metrics: [euclidean, cosine]
+  nested_n_ref: []
+  nested_layers: []
+  tie_rtol: 1.0e-10
+  keep_distances_max: 0
+  chunk: 1024
+rival: {enabled: false}
+alpha_intervention: {enabled: false}
+execution: {microbatch: 64, shard_candidates: 1024}

@@ -1,0 +1,49 @@
+# AAU AI Cloud variant of pilot.yaml: identical experiment (same config hash), requires a GPU.
+# Pilot: one passage, one A/B initialization pair, 129 candidates, 16 reference + 16 test seeds.
+# 4,128 forward examples per model; A, B, C (+ the labeled C_random control) = 16,512 forwards.
+name: pilot
+seed: 42                      # passage selection and candidate sampling
+device: auto                  # cuda if available
+require_gpu: true
+strict_checks: true
+data:
+  n_passages: 1
+  min_editable: 8
+candidates:
+  mode: pilot
+  n_positions: 8
+  n_replacements: 16
+models:
+  arms: [A, B, C, C_random]
+  n_init_pairs: 1
+  init_seed_base: 1000        # A/B shared backbone init seed = 1000 + j
+  uv_seed_base: 2000          # U seed = 2000 + 2j, V seed = 2001 + 2j
+  c_random_seed_base: 3000
+noise:
+  n_ref: 16
+  n_test: 16
+  ref_seed_base: 10000000     # reference bank seeds 10000000 + i
+  test_seed_base: 20000000    # test bank seeds 20000000 + i (disjoint)
+observation:
+  layers: all                 # 0 = block-1 input, l = output of block l (1..12)
+retrieval:
+  metrics: [euclidean, cosine, whitened]
+  nested_n_ref: [1, 2, 4, 8]  # plus the full 16
+  nested_layers: all
+  tie_rtol: 1.0e-10
+  keep_distances_max: 5000
+  whitening: {estimator: oas, min_shrinkage: 1.0e-6}
+rival:
+  enabled: true
+  arms: [A, B, C]
+  inits: [0]
+  pairs: [[1, 0], [5, 0]]     # (position group, replacement index): first replacement at sampled positions 1 and 5
+  layers: [1, 12]
+  n_random_starts: 2          # plus the reference noise e itself
+  steps: 40                   # L-BFGS iterations per start (max 50 evaluations), same for every arm
+  log_every: 5
+  seed_base: 30000000
+alpha_intervention: {enabled: false}
+execution:                    # not part of the config hash
+  microbatch: 32
+  shard_candidates: 43

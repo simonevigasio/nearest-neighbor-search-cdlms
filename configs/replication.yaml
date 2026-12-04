@@ -1,0 +1,32 @@
+# Replication after the pilot: 5 passages x 5 paired random initializations (A/B, C_random),
+# C once per passage. Same candidate design and seed banks as the pilot.
+# Forwards: 5 passages x (5 x 3 + 1) units x 4,128 = 330,240.
+name: replication
+seed: 42
+device: auto
+require_gpu: true
+strict_checks: true
+data: {n_passages: 5, min_editable: 8}
+candidates: {mode: pilot, n_positions: 8, n_replacements: 16}
+models: {arms: [A, B, C, C_random], n_init_pairs: 5, init_seed_base: 1000, uv_seed_base: 2000, c_random_seed_base: 3000}
+noise: {n_ref: 16, n_test: 16, ref_seed_base: 10000000, test_seed_base: 20000000}
+observation: {layers: all}
+retrieval:
+  metrics: [euclidean, cosine, whitened]
+  nested_n_ref: [1, 2, 4, 8]
+  nested_layers: [12]
+  tie_rtol: 1.0e-10
+  keep_distances_max: 5000
+  whitening: {estimator: oas, min_shrinkage: 1.0e-6}
+rival:
+  enabled: true
+  arms: [A, B, C]
+  inits: [0, 1]
+  pairs: [[1, 0], [5, 0]]
+  layers: [1, 6, 12]
+  n_random_starts: 4
+  steps: 200
+  log_every: 10
+  seed_base: 30000000
+alpha_intervention: {enabled: false}
+execution: {microbatch: 32, shard_candidates: 43}

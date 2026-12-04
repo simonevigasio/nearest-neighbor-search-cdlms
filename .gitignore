@@ -1,0 +1,10 @@
+.venv/
+.venv-aau/
+.deps/
+cache/
+runs/
+logs/
+containers/*.sif
+__pycache__/
+*.egg-info/
+.pytest_cache/
