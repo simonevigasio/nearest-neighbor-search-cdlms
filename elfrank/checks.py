@@ -9,6 +9,7 @@ import copy
 import math
 import shutil
 import subprocess
+import types
 from types import SimpleNamespace
 
 import numpy as np
@@ -49,6 +50,30 @@ class _OfficialEncoder(torch.nn.Module):
 
     def forward(self, input_ids, attention_mask=None, deterministic=True):
         return self.hf(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+
+
+def _rmsnorm_native_dtype(self, hidden_states):
+    variance = hidden_states.pow(2).mean(-1, keepdim=True)
+    eps = getattr(self, "variance_epsilon", getattr(self, "eps", 1e-6))
+    return self.weight * (hidden_states * torch.rsqrt(variance + eps))
+
+
+def _true_float64(enc: torch.nn.Module) -> int:
+    """Make a .double() T5 encoder compute in float64 end to end.
+
+    HF's T5LayerNorm computes its variance in float32 whatever the input dtype. On CPU that rounding
+    is identical for the 1088-row masked and the prompt-only encodings, but GPU float32 reductions
+    round differently by tensor shape (V100: 1e-6 / 5e-5 max |diff| for t5-small / t5-base), which
+    would mask what the float64 comparison is meant to isolate. Returns the number of patched norms.
+    """
+    from transformers.models.t5 import modeling_t5
+
+    n = 0
+    for mod in enc.modules():
+        if isinstance(mod, modeling_t5.T5LayerNorm):
+            mod.forward = types.MethodType(_rmsnorm_native_dtype, mod)
+            n += 1
+    return n
 
 
 def run_checks(exp, strict: bool) -> dict:
@@ -115,11 +140,14 @@ def run_checks(exp, strict: bool) -> dict:
     pos = np.arange(L)[None]
     is_cond, is_valid = pos < len(base), pos < total
     enc_attn, _, cond_mask = eu.build_self_attn_cond_masks(is_cond, is_valid, xp=np)
-    enc_diffs, enc_diffs64 = {}, {}
+    enc_diffs, enc_diffs64, norms64 = {}, {}, {}
     for name in ("t5-small", "t5-base"):
         hf = exp.encoder(name)
         for dt, store in ((torch.float32, enc_diffs), (torch.float64, enc_diffs64)):
-            enc = hf if dt == torch.float32 else copy.deepcopy(hf).double()
+            enc = hf
+            if dt == torch.float64:
+                enc = copy.deepcopy(hf).double()
+                norms64[name] = _true_float64(enc)
             with torch.no_grad():
                 off = eu.encode_text(torch.from_numpy(seq[None]).to(dev), torch.from_numpy(enc_attn).to(dev, dt),
                                      _OfficialEncoder(enc), 0.0, 0.2, use_bf16=False)[:, : len(base)]
@@ -128,9 +156,12 @@ def run_checks(exp, strict: bool) -> dict:
             store[name] = float((off - mine).abs().max())
             store[name + "_max_abs_value"] = float(mine.abs().max())
             del enc
-    record("t5_prompt_encoding_matches_official", max(enc_diffs64[n] for n in ("t5-small", "t5-base")) <= 1e-9,
+    record("t5_prompt_encoding_matches_official", max(enc_diffs64[n] for n in ("t5-small", "t5-base")) <= 1e-9
+           and all(norms64[n] > 0 for n in ("t5-small", "t5-base")),
            max_abs_diff_float64=enc_diffs64, max_abs_diff_float32=enc_diffs, tolerance_float64=1e-9,
-           note="decided in float64 (a semantic mismatch cannot hide there); the float32 difference is "
+           float64_layernorms_patched=norms64,
+           note="decided in float64 (a semantic mismatch cannot hide there), with T5LayerNorm's float32 "
+                "variance replaced by a float64 one in the float64 copy only; the float32 difference is "
                 "shape-dependent rounding between the 1088-row masked and the prompt-only encoding")
 
     # input construction == official restore_cond; official sampler output == hooked model output (C)
