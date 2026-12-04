@@ -90,6 +90,22 @@ def resolve(cfg_assets: dict) -> dict:
 
 
 def elf_commit(src: Path) -> str | None:
+    """HEAD commit of a checkout. Reads .git directly first: the GPU image has no `git` binary."""
+    git_dir = Path(src) / ".git"
+    try:
+        head = (git_dir / "HEAD").read_text().strip()
+        if head.startswith("ref: "):
+            ref = head[5:]
+            ref_file = git_dir / ref
+            if ref_file.is_file():
+                head = ref_file.read_text().strip()
+            else:
+                packed = (git_dir / "packed-refs").read_text().splitlines()
+                head = next(line.split()[0] for line in packed if line.endswith(" " + ref))
+        if len(head) == 40 and all(c in "0123456789abcdef" for c in head):
+            return head
+    except (OSError, StopIteration):
+        pass
     try:
         return subprocess.check_output(["git", "-C", str(src), "rev-parse", "HEAD"], text=True,
                                        stderr=subprocess.DEVNULL).strip()

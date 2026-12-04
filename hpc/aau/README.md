@@ -47,11 +47,14 @@ in a venv. If you do, record the image path and `sha256sum` in `manifests/contai
 yourself. V100 nodes (compute capability 7.0) are too old for some recent PyTorch images. If you
 see `no kernel image is available`, add `--exclude=<node>` or pick an older image.
 
-## 3. Stage assets once (front end, needs internet)
+## 3. Stage assets once (compute node, needs internet)
+
+`singularity` is not installed on the front end, so run this through `srun` like the build
+(compute nodes have internet access; no GPU needed):
 
 ```bash
 cd $HOME/elf-rank
-bash hpc/aau/stage_assets.sh
+srun --mem=16G --cpus-per-task=4 --time=01:00:00 bash hpc/aau/stage_assets.sh
 cat manifests/assets.json          # resolved local paths + SHA-256 of checkpoint, data, encoders
 ```
 
