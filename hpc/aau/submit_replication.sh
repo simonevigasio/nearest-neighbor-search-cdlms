@@ -5,7 +5,7 @@
 # Every shard is atomic and validated (config hash, files); resubmitting phase 2 reruns only
 # missing or invalid shards (finished ones exit immediately).
 set -euo pipefail
-ELF_PROJECT_DIR="${ELF_PROJECT_DIR:-$HOME/elf-rank}"
+ELF_PROJECT_DIR="${ELF_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"   # default: this repo
 ELF_SIF="${ELF_SIF:-$ELF_PROJECT_DIR/containers/elf-gpu.sif}"
 CONFIG="${CONFIG:-configs/replication.yaml}"
 CONC="${CONC:-2}"                      # simultaneous array tasks; raise after checking quota

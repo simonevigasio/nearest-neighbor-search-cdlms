@@ -6,7 +6,7 @@
 > locally on CPU (`configs/local-smoke.yaml`, `configs/pilot.yaml`); the Slurm/Singularity layer
 > was not. Check partitions, wall-time limits and the image on first use.
 
-Paths below assume `ELF_PROJECT_DIR=$HOME/elf-rank`. A group directory under `/home/project/...`
+Paths below assume the repo is at `$HOME/elf-rank`; the submit scripts default `ELF_PROJECT_DIR` to the repo they live in, whatever its name. A group directory under `/home/project/...`
 works the same way: export `ELF_PROJECT_DIR` to it.
 
 ## 0. Data classification

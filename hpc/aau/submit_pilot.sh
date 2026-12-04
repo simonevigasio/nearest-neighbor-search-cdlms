@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test, then the pilot (single GPU job; resumable: resubmitting skips finished shards).
 set -euo pipefail
-ELF_PROJECT_DIR="${ELF_PROJECT_DIR:-$HOME/elf-rank}"
+ELF_PROJECT_DIR="${ELF_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"   # default: this repo
 ELF_SIF="${ELF_SIF:-$ELF_PROJECT_DIR/containers/elf-gpu.sif}"
 cd "$ELF_PROJECT_DIR"
 mkdir -p logs runs results manifests cache/huggingface
